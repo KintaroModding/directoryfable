@@ -364,8 +364,16 @@ public partial class PaneView : UserControl
 
     private void TabMenu_CloseOthers(object sender, RoutedEventArgs e)
     {
-        if (MenuTab(sender) is { } tab)
-            _viewModel?.CloseOtherTabs(tab);
+        if (MenuTab(sender) is not { } tab || _viewModel is null)
+            return;
+        int others = _viewModel.Tabs.Count - 1;
+        if (others < 1)
+            return;
+        // One question: a misclick would close the whole strip.
+        string text = $"Close the other {(others == 1 ? "tab" : $"{others:N0} tabs")} of this pane?\n\nOnly the tabs close; the folders stay as they are.";
+        if (MessageDialog.Show(Window.GetWindow(this), text, "DirectoryFable", MessageBoxButton.YesNo, MessageBoxImage.Question,
+                MessageBoxResult.No) == MessageBoxResult.Yes)
+            _viewModel.CloseOtherTabs(tab);
     }
 
     private void TabMenu_AddFavorite(object sender, RoutedEventArgs e)

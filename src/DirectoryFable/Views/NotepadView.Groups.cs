@@ -329,14 +329,7 @@ public partial class NotepadView
                 Add(menu, "Save", "Ctrl+S", () => SaveDocument(document), enabled: document.HasContent);
                 Add(menu, "Save as...", "Ctrl+Alt+S", () => SaveDocumentAs(document), enabled: document.HasContent);
                 Add(menu, "Close", "Ctrl+W", () => CloseDocument(document));
-                Add(menu, "Close others", "", () =>
-                {
-                    foreach (var other in Documents.Where(d => d != document).ToList())
-                    {
-                        if (!CloseDocument(other))
-                            break;
-                    }
-                });
+                Add(menu, "Close others...", "", () => CloseOthers(document), enabled: Documents.Any(d => d != document));
                 menu.Items.Add(new Separator());
                 menu.Items.Add(IconMenu(document));
                 Add(menu, "Default icon", "", () => SetIcon(document, null), enabled: document.HasIcon);

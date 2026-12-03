@@ -52,7 +52,7 @@
                                             <MenuItem Header="Add to favorites" Tag="AddFavorite" Click="TabMenu_AddFavorite" />
                                             <Separator />
                                             <MenuItem Header="Close tab" InputGestureText="Ctrl+W" Click="TabMenu_Close" />
-                                            <MenuItem Header="Close other tabs" Click="TabMenu_CloseOthers" />
+                                            <MenuItem Header="Close other tabs..." Click="TabMenu_CloseOthers" />
                                         </ContextMenu>
                                     </Border.ContextMenu>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

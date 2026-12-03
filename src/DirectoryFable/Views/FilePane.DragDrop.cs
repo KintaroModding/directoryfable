@@ -24,6 +24,13 @@ public partial class FilePane
         if (e.ChangedButton is not (MouseButton.Left or MouseButton.Right))
             return;
 
+        // The line of a group divider: select the group's items (the arrow and the name fold it, as before).
+        if (e.ChangedButton == MouseButton.Left && SelectGroupAt(e.OriginalSource))
+        {
+            e.Handled = true;
+            return;
+        }
+
         _dragStart = null;
         _selectOnMouseUp = null;
         EndMarquee();
@@ -68,6 +75,36 @@ public partial class FilePane
     }
 
     /// <summary>True for parts of the list that are not "empty space": scroll bars, column and group headers.</summary>
+    /// <summary>
+    /// A click on the line of a group divider selects every item of that group (with Ctrl: adds them); true when the
+    /// click was there. Items of a folded group are selected too, as in Explorer.
+    /// </summary>
+    private bool SelectGroupAt(object source)
+    {
+        FrameworkElement? area = null;
+        for (var d = source as DependencyObject; d is not null && d != FileList;
+             d = d is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+        {
+            if (d is FrameworkElement { Tag: "SelectGroup" } found)
+            {
+                area = found;
+                break;
+            }
+        }
+        if (area?.DataContext is not System.Windows.Data.CollectionViewGroup group)
+            return false;
+        var items = group.Items.OfType<FileItem>().ToList();
+        if (Keyboard.Modifiers != ModifierKeys.Control)
+            FileList.SelectedItems.Clear();
+        foreach (var item in items)
+        {
+            if (!FileList.SelectedItems.Contains(item))
+                FileList.SelectedItems.Add(item);
+        }
+        Keyboard.Focus(FileList); // The keys (Delete, Ctrl+C, ...) act on the selection.
+        return true;
+    }
+
     private bool IsOnListChrome(object source)
     {
         for (var d = source as DependencyObject; d is not null && d != FileList;

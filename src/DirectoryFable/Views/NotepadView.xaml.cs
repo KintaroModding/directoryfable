@@ -725,6 +725,28 @@ public partial class NotepadView : UserControl
         return true;
     }
 
+    /// <summary>
+    /// Closes every file but this one, after one question (a misclick would close the whole list); changed files still
+    /// ask on their own, and Cancel there stops.
+    /// </summary>
+    private void CloseOthers(EditorDocument keep)
+    {
+        var others = Documents.Where(d => d != keep).ToList();
+        if (others.Count == 0)
+            return;
+        int changed = others.Count(d => d.IsDirty && d.HasContent);
+        string text = $"Close the other {(others.Count == 1 ? "file" : $"{others.Count:N0} files")}?\n\nOnly {keep.FileName} stays open. Saved files stay on the disk." +
+                      (changed == 0 ? "" : $"\n{(changed == 1 ? "1 file has" : $"{changed:N0} files have")} unsaved changes: you are asked about each.");
+        if (MessageDialog.Show(Window.GetWindow(this), text, "Notepad#", MessageBoxButton.YesNo, MessageBoxImage.Question,
+                MessageBoxResult.No) != MessageBoxResult.Yes)
+            return;
+        foreach (var other in others)
+        {
+            if (!CloseDocument(other))
+                break;
+        }
+    }
+
     /// <summary>Takes a file out of the list without asking; the next file is shown.</summary>
     private void RemoveDocument(EditorDocument document)
     {

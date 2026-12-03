@@ -19,8 +19,8 @@ public partial class MainWindow
 
     private readonly System.Windows.Threading.DispatcherTimer _playerSessionTimer = new() { Interval = TimeSpan.FromSeconds(1) };
 
-    /// <summary>The window before full screen (state, normal bounds, resize mode, caption height, glass frame).</summary>
-    private (WindowState State, Rect Bounds, ResizeMode Resize, double Caption, Thickness Glass)? _beforeFullScreen;
+    /// <summary>The window before full screen (state, normal bounds, resize mode, caption height, glass frame, window style).</summary>
+    private (WindowState State, Rect Bounds, ResizeMode Resize, double Caption, Thickness Glass, WindowStyle Style)? _beforeFullScreen;
 
     private void InitOpusPlayer()
     {
@@ -60,7 +60,7 @@ public partial class MainWindow
             if (_beforeFullScreen is not null)
                 return;
             var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
-            _beforeFullScreen = (WindowState, bounds, ResizeMode, chrome?.CaptionHeight ?? 0, chrome?.GlassFrameThickness ?? default);
+            _beforeFullScreen = (WindowState, bounds, ResizeMode, chrome?.CaptionHeight ?? 0, chrome?.GlassFrameThickness ?? default, WindowStyle);
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
             var monitor = System.Windows.Forms.Screen.FromHandle(hwnd).Bounds;
             var dpi = VisualTreeHelper.GetDpi(this);
@@ -73,6 +73,9 @@ public partial class MainWindow
             // Windows 11 draws a 1 px border and round corners around every window that is not maximized: not here.
             SetBorderless(hwnd, true);
             WindowState = WindowState.Normal;
+            // No caption and no window buttons in the window's style: the title bar was only hidden, so Windows drew its
+            // old close button (and a line) when the mouse came to the top right of the screen, and left it there.
+            WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             RootBorder.Padding = new Thickness(0);
             Left = monitor.Left / dpi.DpiScaleX;
@@ -94,6 +97,7 @@ public partial class MainWindow
                 chrome.GlassFrameThickness = before.Glass;
             }
             SetBorderless(new WindowInteropHelper(this).Handle, false);
+            WindowStyle = before.Style;
             ResizeMode = before.Resize;
             Left = before.Bounds.Left;
             Top = before.Bounds.Top;

@@ -46,8 +46,10 @@ yourself, see [Build](#build).
   view); the values update while you look. Below the drives: **Recent folders**,
   the folders you opened last in any pane or tab (how many: settings page, 0 to
   100; right-click one to remove it from the list).
-- **Details view** with group dividers by file type. Sort, resize and reorder
-  the columns. Hidden and system files are always shown.
+- **Details view** with group dividers by file type: the arrow or the name
+  folds a group, a click on its line selects all its items (`Ctrl`: adds
+  them). Sort, resize and reorder the columns. Hidden and system files are
+  always shown.
 - **Folder sizes** in the Size column (NTFS drives, run as administrator): the
   first folder on a drive reads its file table once (about a second for a
   system drive), then every folder on it shows its size at once; sorting by
