@@ -50,6 +50,10 @@ yourself, see [Build](#build).
   folds a group, a click on its line selects all its items (`Ctrl`: adds
   them). Sort, resize and reorder the columns. Hidden and system files are
   always shown.
+- **Underscore folders**: folders whose name starts with `_` (such as
+  `__extensions`) show their name in a color of their own (orange by default),
+  so they stand out. On the settings page (Appearance): switch it off, pick the
+  color, or tint the whole row as well.
 - **Folder sizes** in the Size column (NTFS drives, run as administrator): the
   first folder on a drive reads its file table once (about a second for a
   system drive), then every folder on it shows its size at once; sorting by
@@ -161,7 +165,9 @@ yourself, see [Build](#build).
   button (the default), or tray mode: only a tray icon, and closing the window
   hides it. Only one copy runs. "Start hidden" (off by default) starts without
   showing the window: hidden in tray mode until the tray icon is clicked,
-  minimized in taskbar mode.
+  minimized in taskbar mode. Colors (the ZIP list background, the underscore
+  folder color) are typed as `#RRGGBB` or chosen in a color picker: a color
+  field, a brightness bar, and RGB or HSV values.
 - **Session**: window, tabs, columns and the open Notepad# files come back at
   the next start.
 

@@ -15,6 +15,7 @@ namespace DirectoryFable.Views;
 public partial class SettingsView : UserControl
 {
     private const string DefaultArchiveBackground = "#0C0C0C";
+    private const string DefaultUnderscoreFolderColor = "#D97A2B";
 
     private static readonly int[] RecentCounts = [0, 5, 10, 15, 20, 30, 50, 100];
     private static readonly int[] CheckSeconds = [5, 10, 30, 60, 120, 300];
@@ -80,7 +81,12 @@ public partial class SettingsView : UserControl
             IconsOnly.IsChecked = _settings.QuickBarIconsOnly;
             NetworkInTree.IsChecked = _settings.NetworkInTree;
             NewTabThisPc.IsChecked = _settings.NewTabThisPc;
-            ShowSwatch(_settings.ArchiveBackground);
+            ShowSwatch(_settings.ArchiveBackground, ArchiveSwatch);
+            HighlightUnderscoreFolders.IsChecked = _settings.UnderscoreFolderHighlight;
+            UnderscoreFolderColor.Text = _settings.UnderscoreFolderColor;
+            ShowSwatch(_settings.UnderscoreFolderColor, UnderscoreSwatch);
+            UnderscoreRowHighlight.IsChecked = _settings.UnderscoreFolderRowHighlight;
+            UpdateUnderscoreControlsEnabled();
             SaveStatus.Text = "";
             ColumnsStatus.Text = "";
         }
@@ -371,29 +377,82 @@ public partial class SettingsView : UserControl
 
     // ---------- Appearance ----------
 
-    private void ArchiveBackground_TextChanged(object sender, TextChangedEventArgs e)
+    /// <summary>
+    /// Opens the color picker on the box's color (or <paramref name="fallback"/>); OK puts the new color into the box,
+    /// which saves and applies it like a typed one.
+    /// </summary>
+    private void PickColor(TextBox box, string title, string fallback)
     {
-        string text = ArchiveBackground.Text.Trim();
-        bool valid = ShowSwatch(text);
-        ArchiveError.Visibility = valid || text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-        if (!valid || _filling || text == _settings.ArchiveBackground)
-            return;
-        Save(s => s.ArchiveBackground = text);
-        App.ApplyColors(_settings);
+        string start = ColorPickerDialog.TryHex(box.Text) is { } now ? ColorPickerDialog.ToHex(now) : fallback;
+        if (ColorPickerDialog.Ask(Window.GetWindow(this), title, start) is { } hex)
+            box.Text = hex;
     }
+
+    private void ArchiveBackground_TextChanged(object sender, TextChangedEventArgs e) =>
+        HandleColorInput(ArchiveBackground, ArchiveSwatch, ArchiveError,
+            s => s.ArchiveBackground, (s, value) => s.ArchiveBackground = value);
+
+    private void ArchivePick_Click(object sender, RoutedEventArgs e) =>
+        PickColor(ArchiveBackground, "ZIP list background", DefaultArchiveBackground);
 
     private void ArchiveDefault_Click(object sender, RoutedEventArgs e) => ArchiveBackground.Text = DefaultArchiveBackground;
 
-    /// <summary>Shows the color sample; false when the text is not a #RRGGBB color.</summary>
-    private bool ShowSwatch(string text)
+    private void Underscore_Changed(object sender, RoutedEventArgs e)
     {
-        if (!System.Text.RegularExpressions.Regex.IsMatch(text, "^#[0-9A-Fa-f]{6}$"))
+        if (_filling)
+            return;
+        bool highlight = HighlightUnderscoreFolders.IsChecked == true;
+        bool rowHighlight = UnderscoreRowHighlight.IsChecked == true;
+        UpdateUnderscoreControlsEnabled();
+        Save(s =>
         {
-            ArchiveSwatch.Background = Brushes.Transparent;
-            return false;
-        }
-        ArchiveSwatch.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(text));
-        return true;
+            s.UnderscoreFolderHighlight = highlight;
+            s.UnderscoreFolderRowHighlight = rowHighlight;
+        });
+        App.ApplyColors(_settings);
+    }
+
+    private void UnderscoreColor_TextChanged(object sender, TextChangedEventArgs e) =>
+        HandleColorInput(UnderscoreFolderColor, UnderscoreSwatch, UnderscoreColorError,
+            s => s.UnderscoreFolderColor, (s, value) => s.UnderscoreFolderColor = value);
+
+    private void UnderscorePick_Click(object sender, RoutedEventArgs e) =>
+        PickColor(UnderscoreFolderColor, "Underscore folder color", DefaultUnderscoreFolderColor);
+
+    private void UnderscoreDefault_Click(object sender, RoutedEventArgs e) =>
+        UnderscoreFolderColor.Text = DefaultUnderscoreFolderColor;
+
+    private void UpdateUnderscoreControlsEnabled()
+    {
+        bool on = HighlightUnderscoreFolders.IsChecked == true;
+        UnderscoreFolderColor.IsEnabled = on;
+        UnderscoreSwatchButton.IsEnabled = on;
+        UnderscorePickButton.IsEnabled = on;
+        UnderscoreDefaultButton.IsEnabled = on;
+        UnderscoreRowHighlight.IsEnabled = on;
+        UnderscoreSwatch.Opacity = on ? 1.0 : 0.4;
+    }
+
+    private void HandleColorInput(TextBox box, Border swatch, TextBlock error,
+        Func<AppSettings, string> getCurrent, Action<AppSettings, string> setValue)
+    {
+        string text = box.Text.Trim();
+        bool valid = ShowSwatch(text, swatch);
+        error.Visibility = valid || text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (!valid || _filling || text == getCurrent(_settings))
+            return;
+        Save(s => setValue(s, text));
+        App.ApplyColors(_settings);
+    }
+
+    /// <summary>Shows the color sample; false when the text is not a #RRGGBB color.</summary>
+    private static bool ShowSwatch(string text, Border swatch)
+    {
+        bool valid = System.Text.RegularExpressions.Regex.IsMatch(text, "^#[0-9A-Fa-f]{6}$");
+        swatch.Background = valid
+            ? new SolidColorBrush((Color)ColorConverter.ConvertFromString(text))
+            : Brushes.Transparent;
+        return valid;
     }
 
     // ---------- Columns ----------

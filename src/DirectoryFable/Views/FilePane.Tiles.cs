@@ -126,7 +126,7 @@ public partial class FilePane
         var keep = FileList.SelectedItem as FileItem;
 
         FileList.View = on ? null : Columns;
-        FileList.ItemContainerStyle = (Style)FindResource(on ? "FileTileStyle" : "FileRowStyle");
+        FileList.ItemContainerStyle = (Style)FindResource(on ? "FileTileStyle" : "FileListRowStyle");
         FileList.ItemTemplate = on ? (DataTemplate)FindResource("FileTileTemplate") : null;
         FileList.ItemsPanel = on ? (ItemsPanelTemplate)FindResource("TilePanelTemplate") : _rowsPanel;
         // The tile panel creates its own containers; recycling is for the rows.

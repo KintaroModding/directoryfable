@@ -132,6 +132,9 @@ public sealed class FileItem : ObservableObject
     /// <summary>The name in the list: shortcuts without ".lnk" / ".url", like Explorer.</summary>
     public string DisplayName => Name[..^HiddenExtension.Length];
 
+    /// <summary>True for folders whose name starts with "_" (own color in the file list, Settings -> Appearance).</summary>
+    public bool IsUnderscoreFolder => IsDirectory && Name.StartsWith('_');
+
     /// <summary>File extension without the dot ("txt"); empty for folders.</summary>
     public string Extension => IsDirectory ? "" : System.IO.Path.GetExtension(Name).TrimStart('.');
 

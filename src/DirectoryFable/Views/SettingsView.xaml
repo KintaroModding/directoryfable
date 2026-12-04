@@ -388,24 +388,90 @@
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="380" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,24,0">
                         <TextBlock Style="{StaticResource SettingName}" Text="ZIP list background" />
                         <TextBlock Style="{StaticResource SettingHelp}"
-                                   Text="Background of the file list while you look inside a ZIP file, as #RRGGBB. The normal list is #191919. Applies at once." />
+                                   Text="Background of the file list while you look inside a ZIP file: pick it, or type it as #RRGGBB. The normal list is #191919. Applies at once." />
                     </StackPanel>
-                    <TextBox x:Name="ArchiveBackground" Grid.Column="1" Width="110" VerticalAlignment="Center"
-                             TextChanged="ArchiveBackground_TextChanged" />
-                    <Border x:Name="ArchiveSwatch" Grid.Column="2" Width="28" Height="28" Margin="8,0,0,0"
-                            BorderBrush="{StaticResource LineBrush}" BorderThickness="1" VerticalAlignment="Center" />
-                    <Button Grid.Column="3" Content="Default" MinWidth="80" Margin="8,0,0,0" VerticalAlignment="Center"
-                            Click="ArchiveDefault_Click" />
-                    <TextBlock x:Name="ArchiveError" Grid.Column="4" Margin="10,0,0,0" VerticalAlignment="Center"
-                               Foreground="{StaticResource ErrorTextBrush}" Text="Not a color (use #RRGGBB)" Visibility="Collapsed" />
+                    <!-- The sample opens the color picker too (no tooltip: it would flash white as the dialog comes up). -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBox x:Name="ArchiveBackground" Width="110" FontFamily="Consolas" VerticalAlignment="Center"
+                                 TextChanged="ArchiveBackground_TextChanged" />
+                        <Button Style="{StaticResource SubtleButton}" Width="28" Height="28" Margin="8,0,0,0" Padding="0"
+                                Cursor="Hand" VerticalAlignment="Center" Click="ArchivePick_Click">
+                            <Border x:Name="ArchiveSwatch" Width="28" Height="28"
+                                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1" />
+                        </Button>
+                        <Button Content="Pick…" MinWidth="80" Margin="8,0,0,0" VerticalAlignment="Center"
+                                Click="ArchivePick_Click" />
+                        <Button Content="Default" MinWidth="80" Margin="8,0,0,0" VerticalAlignment="Center"
+                                Click="ArchiveDefault_Click" />
+                        <TextBlock x:Name="ArchiveError" Margin="10,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{StaticResource ErrorTextBrush}" Text="Not a color (use #RRGGBB)" Visibility="Collapsed" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource SettingRow}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="380" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Style="{StaticResource SettingName}" Text="Underscore folders" />
+                        <TextBlock Style="{StaticResource SettingHelp}"
+                                   Text="Folders in the file list whose name starts with &quot;_&quot; (such as __extensions) use a separate color so they stand out. Applies at once." />
+                    </StackPanel>
+                    <CheckBox x:Name="HighlightUnderscoreFolders" Grid.Column="1" VerticalAlignment="Center" Content="Highlight"
+                              Checked="Underscore_Changed" Unchecked="Underscore_Changed" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource SettingRow}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="380" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Style="{StaticResource SettingName}" Text="Underscore folder color" />
+                        <TextBlock Style="{StaticResource SettingHelp}"
+                                   Text="Text color of underscore folders (and base tint for the row highlight below): pick it, or type it as #RRGGBB. Default is #D97A2B. Applies at once." />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBox x:Name="UnderscoreFolderColor" Width="110" FontFamily="Consolas" VerticalAlignment="Center"
+                                 TextChanged="UnderscoreColor_TextChanged" />
+                        <Button x:Name="UnderscoreSwatchButton" Style="{StaticResource SubtleButton}" Width="28" Height="28"
+                                Margin="8,0,0,0" Padding="0" Cursor="Hand" VerticalAlignment="Center" Click="UnderscorePick_Click">
+                            <Border x:Name="UnderscoreSwatch" Width="28" Height="28"
+                                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1" />
+                        </Button>
+                        <Button x:Name="UnderscorePickButton" Content="Pick…" MinWidth="80" Margin="8,0,0,0"
+                                VerticalAlignment="Center" Click="UnderscorePick_Click" />
+                        <Button x:Name="UnderscoreDefaultButton" Content="Default" MinWidth="80" Margin="8,0,0,0"
+                                VerticalAlignment="Center" Click="UnderscoreDefault_Click" />
+                        <TextBlock x:Name="UnderscoreColorError" Margin="10,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{StaticResource ErrorTextBrush}" Text="Not a color (use #RRGGBB)" Visibility="Collapsed" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource SettingRow}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="380" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Style="{StaticResource SettingName}" Text="Underscore folders: row highlight" />
+                        <TextBlock Style="{StaticResource SettingHelp}"
+                                   Text="Adds a subtle tinted background across the whole row (and tile) in the chosen color, like a soft spotlight. Applies at once." />
+                    </StackPanel>
+                    <CheckBox x:Name="UnderscoreRowHighlight" Grid.Column="1" VerticalAlignment="Center" Content="Highlight whole row"
+                              Checked="Underscore_Changed" Unchecked="Underscore_Changed" />
                 </Grid>
             </Border>
         </StackPanel>

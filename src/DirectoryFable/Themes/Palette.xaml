@@ -36,6 +36,10 @@
     <!-- Inside a ZIP: almost pure dark. Replaced at start by settings.json "archiveBackground". -->
     <SolidColorBrush x:Key="ArchiveListBackgroundBrush" Color="#0C0C0C" />
     <SolidColorBrush x:Key="ListTextBrush" Color="#FFFFFF" />
+    <!-- Folders in the file list whose name starts with "_" (e.g. __extensions).
+         Replaced at start and from Settings -> Appearance by App.ApplyColors. -->
+    <SolidColorBrush x:Key="UnderscoreFolderTextBrush" Color="#D97A2B" />
+    <SolidColorBrush x:Key="UnderscoreFolderRowBrush" Color="Transparent" />
     <SolidColorBrush x:Key="ListHoverBrush" Color="#262626" />
     <!-- Every second row of long lists (SonnetSearch results), between the list and the hover color. -->
     <SolidColorBrush x:Key="ListAlternateRowBrush" Color="#1F1F1F" />

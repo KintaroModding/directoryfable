@@ -106,17 +106,53 @@ public partial class App : Application
     /// </summary>
     internal static void ApplyColors(AppSettings settings)
     {
-        try
+        if (TryParseHexColor(settings.ArchiveBackground, out var archiveColor))
         {
-            var color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(settings.ArchiveBackground);
-            var brush = new System.Windows.Media.SolidColorBrush(color);
+            var brush = new System.Windows.Media.SolidColorBrush(archiveColor);
             brush.Freeze();
             Current.Resources["ArchiveListBackgroundBrush"] = brush;
         }
-        catch (FormatException)
+
+        TryParseHexColor("#D97A2B", out var defaultUnderscoreColor);
+        var underscoreColor = TryParseHexColor(settings.UnderscoreFolderColor, out var parsed)
+            ? parsed
+            : defaultUnderscoreColor;
+
+        if (settings.UnderscoreFolderHighlight)
         {
-            // Not a valid color: keep the theme's default.
+            var textBrush = new System.Windows.Media.SolidColorBrush(underscoreColor);
+            textBrush.Freeze();
+            Current.Resources["UnderscoreFolderTextBrush"] = textBrush;
+
+            if (settings.UnderscoreFolderRowHighlight)
+            {
+                var rowBrush = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromArgb(36, underscoreColor.R, underscoreColor.G, underscoreColor.B));
+                rowBrush.Freeze();
+                Current.Resources["UnderscoreFolderRowBrush"] = rowBrush;
+            }
+            else
+            {
+                Current.Resources["UnderscoreFolderRowBrush"] = System.Windows.Media.Brushes.Transparent;
+            }
         }
+        else
+        {
+            Current.Resources["UnderscoreFolderTextBrush"] = Current.FindResource("ListTextBrush");
+            Current.Resources["UnderscoreFolderRowBrush"] = System.Windows.Media.Brushes.Transparent;
+        }
+    }
+
+    private static bool TryParseHexColor(string? text, out System.Windows.Media.Color color)
+    {
+        color = default;
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+        string trimmed = text.Trim();
+        if (!System.Text.RegularExpressions.Regex.IsMatch(trimmed, "^#[0-9A-Fa-f]{6}$"))
+            return false;
+        color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(trimmed);
+        return true;
     }
 
     /// <summary>Waits (at most 30 seconds) until the copy that installed an update has ended.</summary>

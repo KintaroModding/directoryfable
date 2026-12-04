@@ -74,6 +74,15 @@ public sealed class AppSettings
     /// </summary>
     public string ArchiveBackground { get; set; } = "#0C0C0C";
 
+    /// <summary>Highlight folders in the file list whose name starts with "_" (e.g. __extensions).</summary>
+    public bool UnderscoreFolderHighlight { get; set; } = true;
+
+    /// <summary>Text color ("#RRGGBB") for underscore folders in the file list (and base tint for row highlight).</summary>
+    public string UnderscoreFolderColor { get; set; } = "#D97A2B";
+
+    /// <summary>Also give the whole row (or tile) of an underscore folder a subtle spotlight background tint.</summary>
+    public bool UnderscoreFolderRowHighlight { get; set; }
+
     /// <summary>Notepad# editor font.</summary>
     public string EditorFontFamily { get; set; } = "Consolas";
 
@@ -291,6 +300,10 @@ public sealed class AppSettings
           "gemmaChatFontSize": {{s.GemmaChatFontSize.ToString(System.Globalization.CultureInfo.InvariantCulture)}},
           // File list background while inside a ZIP file ("#RRGGBB"; normal list: "#191919").
           "archiveBackground": {{Json(s.ArchiveBackground)}},
+          // File list: highlight folders whose name starts with "_" (e.g. __extensions), their #RRGGBB color, and whether the whole row gets a subtle tint.
+          "underscoreFolderHighlight": {{Json(s.UnderscoreFolderHighlight)}},
+          "underscoreFolderColor": {{Json(s.UnderscoreFolderColor)}},
+          "underscoreFolderRowHighlight": {{Json(s.UnderscoreFolderRowHighlight)}},
           // Folder of 7-Zip (7zG.exe, 7z.exe) for the "7z" button and 7z / RAR archives; "" = find it automatically.
           "sevenZipFolder": {{Json(s.SevenZipFolder)}},
           // Folder of WinRAR (UnRAR.exe): unpacks RAR files when it is there (else 7-Zip). "" = find WinRAR automatically.

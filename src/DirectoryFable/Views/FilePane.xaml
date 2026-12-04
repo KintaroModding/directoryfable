@@ -8,6 +8,24 @@
              PreviewKeyDown="Pane_PreviewKeyDown"
              PreviewMouseDown="Pane_PreviewMouseDown">
     <UserControl.Resources>
+        <!-- Folders whose name starts with "_" stand out in a user-chosen color (Settings -> Appearance). -->
+        <Style x:Key="FileNameText" TargetType="TextBlock">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsUnderscoreFolder}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource UnderscoreFolderTextBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- File list row: optionally adds a subtle spotlight tint behind underscore folders. -->
+        <Style x:Key="FileListRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource FileRowStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsUnderscoreFolder}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource UnderscoreFolderRowBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <!-- "Compare" (action bar): how a row or tile stands against the other pane. -->
         <Style x:Key="CompareMarkText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11" />
@@ -73,6 +91,11 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsUnderscoreFolder}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource UnderscoreFolderRowBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
 
         <!-- Picture (a video's length in the corner), the name in up to two lines, the size. -->
@@ -108,7 +131,8 @@
                     </Border>
                 </Grid>
                 <Grid Margin="0,4,0,0" Width="{DynamicResource TilePictureWidth}" Height="32">
-                    <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                    <TextBlock Text="{Binding DisplayName}" Style="{StaticResource FileNameText}"
+                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                                TextAlignment="Center" ToolTip="{Binding DisplayName}" />
                 </Grid>
                 <TextBlock Text="{Binding SizeText}" TextAlignment="Center" FontSize="11"
@@ -439,7 +463,7 @@
                   IsSynchronizedWithCurrentItem="False"
                   Style="{StaticResource FileListStyle}"
                   BorderThickness="0" Padding="0" FocusVisualStyle="{x:Null}"
-                  ItemContainerStyle="{StaticResource FileRowStyle}"
+                  ItemContainerStyle="{StaticResource FileListRowStyle}"
                   VirtualizingPanel.IsVirtualizing="True"
                   VirtualizingPanel.VirtualizationMode="Recycling"
                   VirtualizingPanel.IsVirtualizingWhenGrouping="True"
@@ -476,7 +500,8 @@
                                             ToolTip="Properties (Alt+Enter)" Click="RowProperties_Click" />
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding CompareText}" Style="{StaticResource CompareMarkText}"
                                                Margin="8,0,2,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding DisplayName}" Style="{StaticResource FileNameText}"
+                                               TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
